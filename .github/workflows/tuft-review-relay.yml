@@ -1,0 +1,26 @@
+name: Tuft Review Relay
+
+on:
+  repository_dispatch:
+    types: [tuft-review]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  post-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const p = context.payload.client_payload;
+            await github.rest.pulls.createReview({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: p.pr,
+              event: p.event,
+              body: p.body,
+              comments: p.comments,
+            });
